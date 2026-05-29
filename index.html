@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrivoron | Premium Nutritious Polvoron</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Outfit', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-cream: #FAF6EE;       
+            --primary-dark: #2C3E2F;   
+            --accent-gold: #D4A373;   
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--primary-dark);
+        }
+        .font-heading { font-family: 'Outfit', sans-serif; }
+        
+        .polvoron-bg {
+            background-color: #FAF6EE;
+            background-image: 
+                radial-gradient(rgba(212, 163, 115, 0.15) 1px, transparent 0),
+                radial-gradient(rgba(44, 62, 47, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        .product-card {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 253, 249, 0.85);
+            backdrop-filter: blur(8px);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 22px 35px rgba(212, 163, 115, 0.15);
+            background: rgba(255, 255, 255, 1);
+            border-color: var(--accent-gold);
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-cream); }
+        ::-webkit-scrollbar-thumb { background: #E2DCD0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden polvoron-bg">
+
+    <div id="overlay" class="fixed inset-0 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-300 z-40"></div>
+
+    <div id="sidebar" class="fixed top-0 left-0 h-full w-80 bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out z-50 flex flex-col">
+        <div class="flex justify-between items-center p-6 border-b border-gray-100">
+            <button id="close-sidebar" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100"><i class="fas fa-times text-gray-500"></i></button>
+        </div>
+        <div class="p-6 flex-1 overflow-y-auto space-y-6">
+ <a href="#" class="text-2xl font-black font-heading text-[#2C3E2F]">Nutri<span class="text-[#D4A373]">voron</span></a>
+         
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 font-medium"><i class="fas fa-home text-gray-400"></i> <span>Home</span></a>
+                <a href="#collection" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 font-medium"><i class="fas fa-cubes text-gray-400"></i> <span>Collection</span></a>
+                <a href="#about" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 font-medium"><i class="fas fa-leaf text-gray-400"></i> <span>About Our Business</span></a>
+            </div>
+        </div>
+    </div>
+
+    <div id="wishlist-dropdown" class="fixed top-20 right-4 w-96 max-w-[calc(100vw-32px)] bg-white rounded-2xl shadow-2xl p-6 border border-gray-100 transform scale-95 opacity-0 pointer-events-none transition-all duration-200 z-50">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-50">
+            <h3 class="font-bold font-heading text-lg text-[#2C3E2F]">My Wishlist</h3>
+            <button id="close-wishlist" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="wishlist-items" class="py-6 text-center text-gray-400 text-sm">
+            <i class="far fa-heart text-3xl mb-2 text-[#D4A373]/40 block"></i> Your wishlist is empty.
+        </div>
+    </div>
+
+    <div id="cart-dropdown" class="fixed top-20 right-4 w-96 max-w-[calc(100vw-32px)] bg-white rounded-2xl shadow-2xl p-6 border border-gray-100 transform scale-95 opacity-0 pointer-events-none transition-all duration-200 z-50 flex flex-col max-h-[75vh]">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-50 flex-shrink-0">
+            <h3 class="font-bold font-heading text-lg text-[#2C3E2F]">My Cart</h3>
+            <button id="close-cart" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items" class="py-4 text-center text-gray-400 text-sm overflow-y-auto flex-1 space-y-3">
+            Your shopping cart is empty.
+        </div>
+        <div class="border-t border-gray-100 pt-4 mt-2 flex-shrink-0">
+            <div class="flex justify-between mb-4 font-semibold">
+                <span class="text-gray-500">Subtotal:</span>
+                <span class="text-[#2C3E2F]" id="cart-subtotal">₱0.00</span>
+            </div>
+            <button id="checkout-btn" class="w-full py-3 bg-[#2C3E2F] text-white font-bold rounded-xl hover:bg-[#1e2b21] transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="close-checkout-bg"></div>
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl relative z-10 flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-transform duration-300">
+            
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-[#FAF6EE]">
+                <div>
+                    <h3 class="font-black font-heading text-2xl text-[#2C3E2F]">Secure Checkout</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Complete your details to place your premium snack order.</p>
+                </div>
+                <button id="close-checkout" class="w-9 h-9 flex items-center justify-center rounded-full bg-white shadow-sm border border-gray-100 text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="checkout-form" class="p-6 overflow-y-auto flex-1 space-y-6" onsubmit="handlePlaceOrder(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-4 md:col-span-2">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-[#D4A373]"><i class="fas fa-user-circle mr-2"></i>Customer Details</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name *</label>
+                                <input type="text" required class="w-full text-sm bg-[#FAF6EE]/50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#2C3E2F]/20">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Contact Number *</label>
+                                <input type="tel" required placeholder="09XXXXXXXXX" class="w-full text-sm bg-[#FAF6EE]/50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#2C3E2F]/20">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 md:col-span-2 pt-2">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-[#D4A373]"><i class="fas fa-truck mr-2"></i>Fulfillment Method</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="border-2 border-[#2C3E2F] bg-[#FAF6EE]/30 p-4 rounded-xl flex items-start space-x-3 cursor-pointer transition-all hover:bg-[#FAF6EE]/60">
+                                <input type="radio" name="fulfillment" value="delivery" checked class="mt-1 accent-[#2C3E2F]" onchange="toggleDeliveryFields(true)">
+                                <div>
+                                    <span class="block text-sm font-bold text-[#2C3E2F]">Courier Delivery</span>
+                                    <span class="block text-[11px] text-gray-400">Grab, Lalamove, etc.</span>
+                                </div>
+                            </label>
+                            <label class="border border-gray-200 p-4 rounded-xl flex items-start space-x-3 cursor-pointer transition-all hover:bg-[#FAF6EE]/40">
+                                <input type="radio" name="fulfillment" value="pickup" class="mt-1 accent-[#2C3E2F]" onchange="toggleDeliveryFields(false)">
+                                <div>
+                                    <span class="block text-sm font-bold text-[#2C3E2F]">Store Pick-up</span>
+                                    <span class="block text-[11px] text-gray-400">Collect directly from us</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="delivery-address-section" class="space-y-2 md:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Delivery Address *</label>
+                        <textarea id="delivery-address" required class="w-full text-sm bg-[#FAF6EE]/50 border border-gray-200 rounded-xl p-3 min-h-[70px] focus:outline-none focus:ring-2 focus:ring-[#2C3E2F]/20" placeholder="House/Unit No., Street, Barangay, City, Province"></textarea>
+                    </div>
+
+                    <div class="space-y-4 md:col-span-2 pt-2">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-[#D4A373]"><i class="fas fa-credit-card mr-2"></i>Payment Option</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="border-2 border-[#2C3E2F] p-3 rounded-xl flex items-center space-x-3 cursor-pointer transition-all bg-white">
+                                <input type="radio" name="payment" value="gcash" checked class="accent-[#2C3E2F]">
+                                <span class="text-xs font-bold text-blue-600"><i class="fas fa-wallet text-sm mr-1.5"></i>GCash</span>
+                            </label>
+                            <label class="border border-gray-200 p-3 rounded-xl flex items-center space-x-3 cursor-pointer transition-all bg-white">
+                                <input type="radio" name="payment" value="maya" class="accent-[#2C3E2F]">
+                                <span class="text-xs font-bold text-green-600"><i class="fas fa-coins text-sm mr-1.5"></i>Maya</span>
+                            </label>
+                            <label id="cod-payment-option" class="border border-gray-200 p-3 rounded-xl flex items-center space-x-3 cursor-pointer transition-all bg-white">
+                                <input type="radio" name="payment" value="cod" class="accent-[#2C3E2F]">
+                                <span class="text-xs font-bold text-gray-700"><i class="fas fa-hand-holding-usd text-sm mr-1.5"></i>COD</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#FAF6EE] p-5 rounded-2xl border border-amber-100/60 mt-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Review Summary</div>
+                    <div id="checkout-summary-items" class="space-y-1 text-xs text-gray-600 max-h-24 overflow-y-auto">
+                        </div>
+                    <div class="border-t border-gray-200/60 pt-3 mt-3 flex justify-between items-center">
+                        <span class="text-sm font-bold text-[#2C3E2F]">Total Amount Due:</span>
+                        <span class="text-xl font-black text-[#2C3E2F]" id="checkout-total-price">₱0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-[#2C3E2F] text-white font-bold rounded-xl text-base hover:bg-[#1e2b21] transition-colors shadow-xl mt-2">
+                    <i class="fas fa-check-circle mr-2"></i>Confirm and Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <header class="fixed w-full z-40 bg-white/90 backdrop-blur-md py-3 px-6 shadow-sm border-b border-gray-100">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button id="menu-toggle" class="focus:outline-none md:hidden p-2 rounded-lg hover:bg-gray-50">
+                    <svg class="w-6 h-6 text-[#2C3E2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <div class="flex items-center space-x-3">
+                    <img src="C:\Users\ACER\Downloads\logo.jpg" alt="Nutrivoron Logo" class="w-12 h-12 rounded-full object-cover shadow-sm border border-amber-100">
+                    <a href="#" class="text-2xl font-black font-heading tracking-tight text-[#2C3E2F]">Nutri<span class="text-[#D4A373]">voron</span></a>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-bold tracking-wide uppercase">
+                <a href="#" class="text-[#2C3E2F] border-b-2 border-[#D4A373] pb-1">Home</a>
+                <a href="#collection" class="text-gray-500 hover:text-[#2C3E2F] transition-colors">Collection</a>
+                <a href="#about" class="text-gray-500 hover:text-[#2C3E2F] transition-colors">About Us</a>
+            </nav>
+            <div class="flex items-center space-x-2">
+                <button id="wishlist-toggle" class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-red-50 hover:text-red-500 transition-all relative">
+                    <i class="far fa-heart text-base"></i>
+                    <span id="wishlist-count" class="absolute top-1 right-1 bg-red-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+                <button id="cart-toggle" class="w-10 h-10 rounded-full bg-[#2C3E2F] flex items-center justify-center text-white hover:bg-[#1e2b21] transition-all relative shadow-sm">
+                    <i class="fas fa-shopping-bag text-xs"></i>
+                    <span id="cart-count" class="absolute top-1 right-1 bg-[#D4A373] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="pt-32 pb-16 px-6 md:pt-44 md:pb-28 relative overflow-hidden bg-gradient-to-b from-[#FFFDF9]/80 to-[#FAF6EE]/20">
+        <div class="container mx-auto max-w-5xl text-center relative z-10 space-y-6">
+            <span class="inline-flex items-center space-x-2 bg-[#606C38]/10 text-[#2C3E2F] text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider">
+                🌱 Healthy Filipino Treats Made Premium
+            </span>
+            <h1 class="text-4xl md:text-6xl font-black font-heading tracking-tight text-[#2C3E2F] leading-tight">
+                Filipino Favorites, Upgraded — <br><span class="text-[#D4A373]">Wholesome & Tasty</span>
+            </h1>
+            <p class="text-gray-600 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+                Feel-good traditional snacking made healthier. Discover delicious, perfectly compressed polvoron crafted with nutrient-rich soya milk, natural fiber, and premium local ingredients.
+            </p>
+            <div class="pt-2">
+                <a href="#collection" class="px-8 py-4 bg-[#2C3E2F] text-white font-bold rounded-xl shadow-xl shadow-[#2C3E2F]/20 hover:bg-[#1e2b21] transition-all inline-block">
+                    Browse Our Flavors
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="collection" class="py-20 px-6 bg-transparent relative">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center max-w-xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold font-heading text-[#2C3E2F] mb-4">Our Complete Flavor Menu</h2>
+                <p class="text-gray-500 text-sm">Select your choice of individual bite-sized pieces or custom full gift packaging sets.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Moringa (Malunggay)" data-price-piece="15.00" data-price-box="150.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\moringa.jpg" class="w-full h-full object-cover" alt="Moringa">
+                            <span class="absolute top-2 left-2 bg-emerald-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">01. VEGGIE</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Moringa (Malunggay)</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Our signature creation infused with antioxidant-rich localized moringa leaf powder extracts.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱15.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱150.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱15<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Oatmeal Crunch" data-price-piece="15.00" data-price-box="150.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\outmeal.jpg" class="w-full h-full object-cover" alt="Oatmeal">
+                            <span class="absolute top-2 left-2 bg-amber-600 text-white text-[9px] font-bold px-2 py-0.5 rounded">02. WHOLE GRAIN</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Oatmeal Crunch</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Toasted premium rolled oats combined evenly for a hearty, fiber-rich, and crunchy texture.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱15.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱150.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱15<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Wild Honey Glaze" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\honey.jpg" class="w-full h-full object-cover" alt="Honey">
+                            <span class="absolute top-2 left-2 bg-yellow-600 text-white text-[9px] font-bold px-2 py-0.5 rounded">03. SWEETENER</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Wild Honey Glaze</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Naturally sweetened using premium local wild honey, completely omitting processed sugar bases.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Squash (Kalabasa)" data-price-piece="15.00" data-price-box="150.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\squash.jpg" class="w-full h-full object-cover" alt="Squash">
+                            <span class="absolute top-2 left-2 bg-orange-600 text-white text-[9px] font-bold px-2 py-0.5 rounded">04. VEGGIE</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Squash (Kalabasa)</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Dehydrated native squash mash bringing subtle sweetness and high Vitamin A properties.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱15.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱150.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱15<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Creamy Peanut Butter" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\peanut.jpg" class="w-full h-full object-cover" alt="Peanut Butter">
+                            <span class="absolute top-2 left-2 bg-amber-800 text-white text-[9px] font-bold px-2 py-0.5 rounded">05. PROTEIN</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Creamy Peanut Butter</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Savory roasted peanut layers blended cleanly for a creamy, rich high-protein profile.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Moringa-Chocolate" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\chocolate.jpg" class="w-full h-full object-cover" alt="Moringa Chocolate">
+                            <span class="absolute top-2 left-2 bg-stone-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">06. FUSION</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Moringa-Chocolate</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">The absolute perfect blend of organic malunggay powder and premium dark cocoa solids.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Mungbean (Monggo)" data-price-piece="15.00" data-price-box="150.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\mungbean.jpg" class="w-full h-full object-cover" alt="Mungbean">
+                            <span class="absolute top-2 left-2 bg-green-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">07. NATIVE BEAN</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Mungbean (Monggo)</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Finely ground toasted green mungbeans providing an authentic earthy, plant-based protein snap.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱15.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱150.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱15<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Toasted Sesame Seeds" data-price-piece="15.00" data-price-box="150.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\sesame.jpg" class="w-full h-full object-cover" alt="Sesame Seeds">
+                            <span class="absolute top-2 left-2 bg-amber-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">08. ROASTED SEED</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Toasted Sesame Seeds</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Slow-roasted white and black sesame seeds infused beautifully for a classic nutty aroma.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱15.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱150.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱15<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Sweet Potato (Kamote)" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\sweet potato.jpg" class="w-full h-full object-cover" alt="Sweet Potato">
+                            <span class="absolute top-2 left-2 bg-purple-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">09. ROOT CROPS</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Sweet Potato (Kamote)</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Nutrient-dense sweet potato starch flour addition providing clean energy and fine texture.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Banana-Oats Duo" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\banana.jpg" class="w-full h-full object-cover" alt="Banana Oats">
+                            <span class="absolute top-2 left-2 bg-yellow-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">10. ENERGY BAR</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Banana-Oats Duo</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Dehydrated sweet Saba banana flakes tossed gently with ground premium cereal grains.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Matcha Botanicals" data-price-piece="25.00" data-price-box="240.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\matcha.jpg" class="w-full h-full object-cover" alt="Matcha">
+                            <span class="absolute top-2 left-2 bg-lime-700 text-white text-[9px] font-bold px-2 py-0.5 rounded">11. PREMIUM TEA</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Matcha Botanicals</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Finely milled Japanese ceremonial green tea powder blended seamlessly into a soya milk base.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱25.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱240.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱25<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Ripe Guimaras Mango" data-price-piece="25.00" data-price-box="240.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\mango.jpg" class="w-full h-full object-cover" alt="Mango">
+                            <span class="absolute top-2 left-2 bg-amber-500 text-white text-[9px] font-bold px-2 py-0.5 rounded">12. TROPICAL FRUIT</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Ripe Guimaras Mango</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Real dehydrated golden Philippine mango bits yielding a sweet, refreshing flavor pop.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱25.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱240.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱25<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="La Trinidad Strawberry" data-price-piece="25.00" data-price-box="240.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\strawberry.jpg" class="w-full h-full object-cover" alt="Strawberry">
+                            <span class="absolute top-2 left-2 bg-rose-600 text-white text-[9px] font-bold px-2 py-0.5 rounded">13. BERRY ESSENCE</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">La Trinidad Strawberry</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Sun-ripened freeze-dried strawberry powder mixed into fine roasted flour selections.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱25.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱240.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱25<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Citrus Orange Zest" data-price-piece="18.00" data-price-box="180.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\orange.jpg" class="w-full h-full object-cover" alt="Orange">
+                            <span class="absolute top-2 left-2 bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded">14. CITRUS VITAMINS</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Citrus Orange Zest</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Bright natural citrus zest infusions offering a lively tangy contrast to rich milky powders.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱18.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱180.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱18<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card border border-amber-100/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between shadow-sm h-full" data-name="Avocado" data-price-piece="20.00" data-price-box="200.00">
+                    <div>
+                        <div class="rounded-xl overflow-hidden aspect-square mb-3 relative bg-gray-50">
+                            <img src="C:\Users\ACER\Downloads\avocado.jpg" class="w-full h-full object-cover" alt="Avocado">
+                            <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded">15. HEALTHY FAT</span>
+                        </div>
+                        <h3 class="font-bold text-[#2C3E2F] text-base mb-1 font-heading">Avocado</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">Rich, buttery local avocado extracts creating a velvety-smooth luxury finish.</p>
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setPackaging(this, 'piece')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-[#2C3E2F] bg-[#2C3E2F] text-white rounded-lg transition-all">Per Piece<span class="block text-[9px] font-normal opacity-80">₱20.00</span></button>
+                            <button onclick="setPackaging(this, 'box')" class="variant-btn flex-1 py-1.5 text-center text-[11px] font-bold border-2 border-gray-200 text-gray-500 rounded-lg transition-all">Per Box<span class="block text-[9px] font-normal opacity-60">₱200.00</span></button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100/60">
+                        <span class="price-display text-lg font-black text-[#2C3E2F] tracking-tight">₱20<span class="text-xs font-normal text-gray-400">.00</span></span>
+                        <button class="add-to-cart-btn w-9 h-9 rounded-xl bg-[#2C3E2F] text-white flex items-center justify-center hover:bg-[#D4A373] transition-colors"><i class="fas fa-plus text-xs"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 px-6 bg-white/70 backdrop-blur-md">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-extrabold font-heading text-[#2C3E2F] text-center mb-12">About Nutrivoron</h2>
+            <div class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100/60">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="w-full md:w-1/2">
+                        <div class="aspect-square rounded-2xl overflow-hidden bg-[#2C3E2F] flex items-center justify-center shadow-inner">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 stroke-white/80 stroke-[1]" fill="none" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 space-y-4">
+                        <h3 class="text-2xl font-bold font-heading text-[#2C3E2F]">Our Story</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            On September 13, 2025, we started with a simple idea: to make a healthier version of polvoron that still tasted like home. By utilizing nutritious soya milk powder and organic local malunggay, what began as a small classroom experiment soon grew into <span class="font-semibold text-[#2C3E2F]">Nutrivoron</span>.
+                        </p>
+                        <div class="flex items-center space-x-3 text-sm text-[#2C3E2F] font-semibold pt-2">
+                            <div class="w-8 h-8 rounded-full bg-[#606C38]/10 flex items-center justify-center text-emerald-800"><i class="fas fa-leaf text-xs"></i></div>
+                            <span>100% Sustainably Sourced</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-transparent">
+        <div class="container mx-auto max-w-2xl text-center space-y-4">
+            <h2 class="text-3xl font-extrabold font-heading text-[#2C3E2F]">Join the Nutrivoron Club</h2>
+            <p class="text-gray-500 text-sm">Stay updated on new artisanal batch releases, exclusive discount bundles, and healthy snack tips.</p>
+            <div class="flex flex-col sm:flex-row gap-2 pt-4 max-w-md mx-auto">
+                <input type="email" placeholder="Your email address" class="bg-white border border-gray-200 rounded-xl py-3 px-5 flex-grow text-sm focus:outline-none focus:ring-2 focus:ring-[#2C3E2F]/20">
+                <button class="px-6 py-3 bg-[#2C3E2F] text-white font-bold rounded-xl text-sm hover:bg-[#1e2b21] transition-all shadow-sm">Subscribe</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 px-6 bg-[#2C3E2F] text-[#FAF6EE]">
+        <div class="container mx-auto max-w-6xl flex flex-col md:flex-row justify-between items-center gap-6 border-b border-white/10 pb-8 mb-6">
+            <div class="text-center md:text-left">
+                <a href="#" class="text-xl font-black font-heading text-white">Nutri<span class="text-[#D4A373]">voron</span></a>
+                <p class="text-xs text-gray-400 mt-1">Preserving Filipino snack heritage through healthy lifestyle values.</p>
+            </div>
+            <div class="flex space-x-3">
+                <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-sm hover:bg-[#D4A373] transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-sm hover:bg-[#D4A373] transition-colors"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-sm hover:bg-[#D4A373] transition-colors"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+        <div class="container mx-auto max-w-6xl flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400 gap-2">
+            <div>&copy; 2026 Nutrivoron. All rights reserved.</div>
+            <div class="flex space-x-4"><a href="#" class="hover:text-white">Privacy Policy</a><a href="#" class="hover:text-white">Terms & Conditions</a></div>
+        </div>
+    </footer>
+
+    <script>
+        let cart = [];
+        const overlay = document.getElementById('overlay');
+        const checkoutModal = document.getElementById('checkout-modal');
+        const checkoutForm = document.getElementById('checkout-form');
+        
+        const panels = {
+            sidebar: { el: document.getElementById('sidebar'), isSidebar: true },
+            wishlist: { el: document.getElementById('wishlist-dropdown'), isSidebar: false },
+            cart: { el: document.getElementById('cart-dropdown'), isSidebar: false }
+        };
+
+        const closeAllPanels = () => {
+            Object.values(panels).forEach(panel => {
+                if (panel.isSidebar) {
+                    panel.el.classList.add('-translate-x-full');
+                } else {
+                    panel.el.classList.add('scale-95', 'opacity-0', 'pointer-events-none');
+                }
+            });
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+        };
+
+        const openPanel = (targetKey) => {
+            closeAllPanels();
+            const target = panels[targetKey];
+            if (!target.el) return;
+
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            if (target.isSidebar) {
+                target.el.classList.remove('-translate-x-full');
+            } else {
+                target.el.classList.remove('scale-95', 'opacity-0', 'pointer-events-none');
+            }
+        };
+
+        // Panel Toggle Elements
+        document.getElementById('menu-toggle')?.addEventListener('click', (e) => { e.stopPropagation(); openPanel('sidebar'); });
+        document.getElementById('wishlist-toggle')?.addEventListener('click', (e) => { e.stopPropagation(); openPanel('wishlist'); });
+        document.getElementById('cart-toggle')?.addEventListener('click', (e) => { e.stopPropagation(); openPanel('cart'); });
+
+        document.getElementById('close-sidebar')?.addEventListener('click', closeAllPanels);
+        document.getElementById('close-wishlist')?.addEventListener('click', closeAllPanels);
+        document.getElementById('close-cart')?.addEventListener('click', closeAllPanels);
+        overlay.addEventListener('click', closeAllPanels);
+
+        // Checkout Modal Triggers
+        const openCheckoutModal = () => {
+            if (cart.length === 0) return;
+            closeAllPanels();
+            
+            // Build checkout summary inside the modal container
+            const summaryContainer = document.getElementById('checkout-summary-items');
+            summaryContainer.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center text-gray-600 font-medium py-0.5';
+                row.innerHTML = `<span>${item.name} (${item.variant}) x${item.quantity}</span><span>₱${(item.price * item.quantity).toFixed(2)}</span>`;
+                summaryContainer.appendChild(row);
+            });
+            
+            document.getElementById('checkout-total-price').textContent = `₱${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            
+            // Animate Modal Open
+            checkoutModal.classList.remove('opacity-0', 'pointer-events-none');
+            checkoutModal.querySelector('.bg-white').classList.remove('scale-95');
+        };
+
+        const closeCheckoutModal = () => {
+            checkoutModal.classList.add('opacity-0', 'pointer-events-none');
+            checkoutModal.querySelector('.bg-white').classList.add('scale-95');
+        };
+
+        document.getElementById('checkout-btn')?.addEventListener('click', openCheckoutModal);
+        document.getElementById('close-checkout')?.addEventListener('click', closeCheckoutModal);
+        document.getElementById('close-checkout-bg')?.addEventListener('click', closeCheckoutModal);
+
+        // Checkout Dynamic Delivery Fields Handling
+        window.toggleDeliveryFields = (showDelivery) => {
+            const addrSection = document.getElementById('delivery-address-section');
+            const addrInput = document.getElementById('delivery-address');
+            const codOption = document.getElementById('cod-payment-option');
+
+            if (showDelivery) {
+                addrSection.classList.remove('hidden');
+                addrInput.setAttribute('required', 'required');
+                codOption.classList.remove('hidden');
+            } else {
+                addrSection.classList.add('hidden');
+                addrInput.removeAttribute('required');
+                
+                // Switch payment selection if COD was checked but pick-up is requested
+                const activePayment = document.querySelector('input[name="payment"]:checked');
+                if (activePayment && activePayment.value === 'cod') {
+                    document.querySelector('input[name="payment"][value="gcash"]').checked = true;
+                }
+                codOption.classList.add('hidden');
+            }
+        };
+
+        // Radio Styling Enhancement Helpers
+        document.querySelectorAll('input[name="fulfillment"], input[name="payment"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const groupName = this.getAttribute('name');
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(r => {
+                    const parent = r.closest('label');
+                    parent.classList.remove('border-[#2C3E2F]', 'bg-[#FAF6EE]/30');
+                    parent.classList.add('border-gray-200', 'bg-white');
+                });
+                const selectedParent = this.closest('label');
+                selectedParent.classList.remove('border-gray-200', 'bg-white');
+                selectedParent.classList.add('border-2', 'border-[#2C3E2F]', 'bg-[#FAF6EE]/30');
+            });
+        });
+
+        // Order Form Handler Logic
+        window.handlePlaceOrder = (event) => {
+            event.preventDefault();
+            
+            // Client notification simulation block
+            alert('🎉 Thank you for supporting Nutrivoron! Your premium order configuration has been recorded seamlessly. We will contact you over phone text lines instantly.');
+            
+            // Reset state
+            cart = [];
+            updateCartUI();
+            checkoutForm.reset();
+            closeCheckoutModal();
+            toggleDeliveryFields(true); // default back
+        };
+
+        // Catalog Variant Swapping Logic
+        window.setPackaging = (button, type) => {
+            const card = button.closest('.product-card');
+            const buttons = card.querySelectorAll('.variant-btn');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-[#2C3E2F]', 'text-white', 'border-[#2C3E2F]');
+                btn.classList.add('border-gray-200', 'text-gray-500');
+            });
+
+            button.classList.remove('border-gray-200', 'text-gray-500');
+            button.classList.add('bg-[#2C3E2F]', 'text-white', 'border-[#2C3E2F]');
+
+            const priceVal = type === 'piece' ? card.getAttribute('data-price-piece') : card.getAttribute('data-price-box');
+            const mainNum = priceVal.split('.')[0];
+            card.querySelector('.price-display').innerHTML = `₱${mainNum}<span class="text-xs font-normal text-gray-400">.00</span>`;
+            
+            card.setAttribute('data-active-variant', type);
+        };
+
+        // Cart Architecture Operations
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartSubtotalElement = document.getElementById('cart-subtotal');
+        const cartCountBadge = document.getElementById('cart-count');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        const updateCartUI = () => {
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = 'Your shopping cart is empty.';
+                cartSubtotalElement.textContent = '₱0.00';
+                cartCountBadge.classList.add('hidden');
+                checkoutBtn.setAttribute('disabled', 'disabled');
+                return;
+            }
+
+            checkoutBtn.removeAttribute('disabled');
+            cartItemsContainer.innerHTML = '';
+            let subtotal = 0;
+            let totalItems = 0;
+
+            cart.forEach((item, index) => {
+                subtotal += item.price * item.quantity;
+                totalItems += item.quantity;
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'flex justify-between items-center bg-[#FAF6EE] p-3 rounded-xl text-left border border-amber-100/40';
+                itemRow.innerHTML = `
+                    <div class="flex-1 pr-2">
+                        <div class="font-bold text-xs text-[#2C3E2F] font-heading">${item.name}</div>
+                        <div class="text-[10px] uppercase font-bold tracking-wider text-[#D4A373] mt-0.5">${item.variant}</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">₱${item.price.toFixed(2)} × ${item.quantity}</div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-[#2C3E2F]">₱${(item.price * item.quantity).toFixed(2)}</span>
+                        <button onclick="removeCartItem(${index})" class="text-gray-400 hover:text-red-500 p-1 transition-colors"><i class="fas fa-trash-alt text-xs"></i></button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(itemRow);
+            });
+
+            cartSubtotalElement.textContent = `₱${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            cartCountBadge.textContent = totalItems;
+            cartCountBadge.classList.remove('hidden');
+        };
+
+        window.removeCartItem = (index) => {
+            cart.splice(index, 1);
+            updateCartUI();
+        };
+
+        document.querySelectorAll('.product-card').forEach(card => {
+            const addBtn = card.querySelector('.add-to-cart-btn');
+            if (!addBtn) return;
+
+            addBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const name = card.getAttribute('data-name');
+                const selectedVariant = card.getAttribute('data-active-variant') || 'piece';
+                
+                const price = selectedVariant === 'piece' 
+                    ? parseFloat(card.getAttribute('data-price-piece')) 
+                    : parseFloat(card.getAttribute('data-price-box'));
+
+                const variantLabel = selectedVariant === 'piece' ? 'Single Piece' : 'Box Variant';
+
+                const existingItem = cart.find(item => item.name === name && item.variant === variantLabel);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ name, price, variant: variantLabel, quantity: 1 });
+                }
+
+                updateCartUI();
+                openPanel('cart');
+            });
+        });
+    </script>
+</body>
+</html>
